@@ -1,0 +1,32 @@
+(* MiniLang grammar - group 25440153 / 25440737 *)
+(* Variant: d1 = 3, d2 = 7. ^ is left-associative. *)
+(* Extra constructs: A = xor, B = max(e1, e2). *)
+(* Precedence, lowest to highest: let/if, or, xor, and, not, < ==, + -, * /, ^ *)
+(* Each level has its own rule. Left recursion makes a level left-associative. *)
+
+Program = Expr ;
+
+Expr    = LetExpr | FunExpr | IfExpr | Or ;
+LetExpr = "let" IDENT "=" Expr "in" Expr ;
+FunExpr = "let" "fun" IDENT "(" IDENT ")" "=" Expr "in" Expr ;
+IfExpr  = "if" Expr "then" Expr "else" Expr ;
+
+Or      = Or "or" Xor | Xor ;
+Xor     = Xor "xor" And | And ;
+And     = And "and" Not | Not ;
+Not     = "not" Not | Cmp ;
+Cmp     = Add "<" Add | Add "==" Add | Add ;
+Add     = Add "+" Mul | Add "-" Mul | Mul ;
+Mul     = Mul "*" Pow | Mul "/" Pow | Pow ;
+Pow     = Pow "^" Atom | Atom ;
+Atom    = INT | "true" | "false" | IDENT
+        | IDENT "(" Expr ")"
+        | "max" "(" Expr "," Expr ")"
+        | "(" Expr ")" ;
+
+IDENT   = letter , { letter | digit | "_" } ;   (* any word that is not a keyword *)
+INT     = digit , { digit } ;
+letter  = "a" | ... | "z" | "A" | ... | "Z" ;
+digit   = "0" | ... | "9" ;
+
+(* keywords: let in fun if then else true false and or not xor max *)
