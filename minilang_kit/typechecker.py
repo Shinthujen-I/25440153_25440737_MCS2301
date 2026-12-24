@@ -13,7 +13,7 @@ INT, BOOL, FUN = "int", "bool", "int -> int"
 
 ARITH = {"+", "-", "*", "/", "^"}
 COMPARE = {"<", "=="}
-LOGIC = {"and", "or"}
+LOGIC = {"and", "or", "xor"}
 
 
 def type_of(node: Node, env: dict[str, str]) -> str:

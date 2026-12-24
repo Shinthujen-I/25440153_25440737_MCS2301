@@ -1,7 +1,7 @@
 """Recursive-descent parser for MiniLang.
 
 One method per nonterminal in grammar.ebnf. The left-recursive rules
-(Or, And, Add, Mul, Pow) are written as while loops, which builds
+(Or, Xor, And, Add, Mul, Pow) are written as while loops, which builds
 the tree to the left, so these operators are left-associative.
 Comparison is non-associative: at most one < or == per level.
 """
@@ -101,11 +101,18 @@ class Parser:
         else_branch = self.parse_expr()
         return If(cond, then_branch, else_branch)
 
-    # Or = Or "or" And | And
+    # Or = Or "or" Xor | Xor
     def parse_or(self) -> Node:
-        left = self.parse_and()
+        left = self.parse_xor()
         while self.match("KEYWORD", "or"):
-            left = BinOp("or", left, self.parse_and())
+            left = BinOp("or", left, self.parse_xor())
+        return left
+
+    # Xor = Xor "xor" And | And
+    def parse_xor(self) -> Node:
+        left = self.parse_and()
+        while self.match("KEYWORD", "xor"):
+            left = BinOp("xor", left, self.parse_and())
         return left
 
     # And = And "and" Not | Not

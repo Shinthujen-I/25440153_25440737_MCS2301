@@ -70,6 +70,8 @@ def evaluate(node: Node, env: dict, scope: str):
             return need_bool(evaluate(node.right, env, scope), op)
         a = evaluate(node.left, env, scope)
         b = evaluate(node.right, env, scope)
+        if op == "xor":
+            return need_bool(a, op) != need_bool(b, op)
         a, b = need_int(a, op), need_int(b, op)
         if op == "+":
             return a + b
