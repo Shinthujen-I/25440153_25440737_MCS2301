@@ -6,7 +6,7 @@ the tree to the left, so these operators are left-associative.
 Comparison is non-associative: at most one < or == per level.
 """
 from .ast_nodes import (Node, Num, Bool, Var, BinOp, Not, Let, If, FunDef,
-                        Call)
+                        Call, Max)
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -159,7 +159,8 @@ class Parser:
             left = BinOp("^", left, self.parse_atom())
         return left
 
-    # Atom = INT | "true" | "false" | IDENT | IDENT "(" Expr ")" | "(" Expr ")"
+    # Atom = INT | "true" | "false" | IDENT | IDENT "(" Expr ")"
+    #      | "max" "(" Expr "," Expr ")" | "(" Expr ")"
     def parse_atom(self) -> Node:
         tok = self.peek()
         if tok.kind == "INT":
@@ -169,6 +170,13 @@ class Parser:
             return Bool(True)
         if self.match("KEYWORD", "false"):
             return Bool(False)
+        if self.match("KEYWORD", "max"):
+            self.expect("OP", "(")
+            left = self.parse_expr()
+            self.expect("OP", ",")
+            right = self.parse_expr()
+            self.expect("OP", ")")
+            return Max(left, right)
         if tok.kind == "IDENT":
             self.advance()
             if self.match("OP", "("):

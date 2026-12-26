@@ -8,7 +8,7 @@ Environments are dicts that are copied when extended, never changed in place.
 from dataclasses import dataclass
 
 from .ast_nodes import (Node, Num, Bool, Var, BinOp, Not, Let, If, FunDef,
-                        Call)
+                        Call, Max)
 from .errors import RuntimeErrorML
 
 
@@ -112,6 +112,11 @@ def evaluate(node: Node, env: dict, scope: str):
         arg = evaluate(node.arg, env, scope)
         base = f.env if scope == "static" else env
         return evaluate(f.body, {**base, f.param: arg}, scope)
+
+    if isinstance(node, Max):
+        a = need_int(evaluate(node.left, env, scope), "max")
+        b = need_int(evaluate(node.right, env, scope), "max")
+        return a if a >= b else b
 
     raise RuntimeErrorML(f"cannot evaluate {node!r}")
 

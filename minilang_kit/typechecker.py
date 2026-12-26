@@ -6,7 +6,7 @@ Follows the attribute grammar in the report (Appendix A):
 Types are "int", "bool" and "int -> int" (functions).
 """
 from .ast_nodes import (Node, Num, Bool, Var, BinOp, Not, Let, If, FunDef,
-                        Call)
+                        Call, Max)
 from .errors import TypeCheckError
 
 INT, BOOL, FUN = "int", "bool", "int -> int"
@@ -79,6 +79,13 @@ def type_of(node: Node, env: dict[str, str]) -> str:
         if at != INT:
             raise TypeCheckError(
                 f"argument of '{node.name}' must be int, got {at}")
+        return INT
+
+    if isinstance(node, Max):
+        lt = type_of(node.left, env)
+        rt = type_of(node.right, env)
+        if lt != INT or rt != INT:
+            raise TypeCheckError(f"max expects int arguments, got {lt} and {rt}")
         return INT
 
     raise TypeCheckError(f"unknown expression {node!r}")
