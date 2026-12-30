@@ -60,7 +60,7 @@ Run a single test by hand, for example the first scoping program:
 | `tests/own/` | our 15 test programs |
 | `results.txt` | output of `python run_tests.py` |
 
-## Our tests
+## Test Cases
 
 | File | Kind |
 | --- | --- |
